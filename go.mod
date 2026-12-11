@@ -15,6 +15,7 @@ require (
 	github.com/pdfcpu/pdfcpu v0.16.0
 	github.com/skip2/go-qrcode v0.0.0-20200617195104-da1b6568686e
 	github.com/wailsapp/wails/v3 v3.0.0
+	github.com/yann0917/ima-go v0.1.0
 	golang.org/x/image v0.46.0
 	golang.org/x/net v0.62.0
 	golang.org/x/sync v0.24.0

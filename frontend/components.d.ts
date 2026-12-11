@@ -69,6 +69,7 @@ declare module 'vue' {
     ElTag: typeof import('element-plus/es')['ElTag']
     ElTooltip: typeof import('element-plus/es')['ElTooltip']
     GlobalAudioPlayer: typeof import('./src/components/GlobalAudioPlayer.vue')['default']
+    ImaSendDialog: typeof import('./src/components/ImaSendDialog.vue')['default']
     Menu: typeof import('./src/components/Menu.vue')['default']
     MenuItem: typeof import('./src/components/MenuItem.vue')['default']
     NotesItem: typeof import('./src/components/NotesItem.vue')['default']

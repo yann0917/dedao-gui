@@ -88,6 +88,9 @@
                                 <el-tooltip content="下载" :show-after="500">
                                     <el-button circle type="warning" :icon="DownloadIcon" @click="openDownloadDialog(item)" />
                                 </el-tooltip>
+                                <el-tooltip content="发送到 ima" :show-after="500">
+                                    <el-button circle type="info" :icon="Promotion" @click="openImaDialog(item)" />
+                                </el-tooltip>
                             </div>
                         </div>
                         
@@ -132,18 +135,28 @@
         :download-data="downloadData"
         @close="closeDownloadDialog"
     />
+
+    <ima-send-dialog
+        v-if="imaDialogVisible"
+        :dialog-visible="imaDialogVisible"
+        mode="odob"
+        :enid="imaEnid"
+        :title="imaTitle"
+        @close="closeImaDialog"
+    />
 </template>
 
 <script lang="ts" setup>
 import { onMounted, onBeforeUnmount, reactive, ref, computed, nextTick } from 'vue'
 import 'element-plus/es/components/message/style/css'
 import { ElMessage } from 'element-plus'
-import { ArrowLeft, VideoPlay, Memo, View, Download as DownloadIcon, Picture, Folder, Clock } from '@element-plus/icons-vue'
+import { ArrowLeft, VideoPlay, Memo, View, Download as DownloadIcon, Picture, Folder, Clock, Promotion } from '@element-plus/icons-vue'
 import { AudioDetailAlias, CourseCategory, CourseGroupList, CourseList, OdobDownload, SetDir, GetNavbar } from '@backend-bindings/app'
 import * as services from '@backend-bindings/services/models';
 import AudioInfo from '../components/AudioInfo.vue'
 import OutsideInfo from '../components/OutsideInfo.vue'
 import DownloadDialog from '../components/DownloadDialog.vue'
+import ImaSendDialog from '../components/ImaSendDialog.vue'
 import { userStore } from '../stores/user'
 import { settingStore } from '../stores/setting'
 import { isUnauthorized } from '../utils/errors'
@@ -516,6 +529,25 @@ const openDownloadDialog = (row: any) => {
 }
 const closeDownloadDialog = () => {
     dialogDownloadVisible.value = false
+}
+
+const imaDialogVisible = ref(false)
+const imaEnid = ref('')
+const imaTitle = ref('')
+
+// 听书文稿按 audio_alias_id 查询（ArticleInfo aType=2），与 gotoArticleDetail 同源
+const openImaDialog = (row: any) => {
+    const aliasID = row?.audio_detail?.alias_id
+    if (!aliasID) {
+        ElMessage({ message: '该条目没有可发送的文稿', type: 'warning' })
+        return
+    }
+    imaEnid.value = aliasID
+    imaTitle.value = row.title
+    imaDialogVisible.value = true
+}
+const closeImaDialog = () => {
+    imaDialogVisible.value = false
 }
 
 const gotoArticleDetail = (row: any) => {

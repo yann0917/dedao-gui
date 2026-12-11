@@ -59,6 +59,9 @@
                                 <el-tooltip content="下载" :show-after="500" v-if="canDownload(item)">
                                     <el-button circle type="warning" :icon="Download" @click="openDownloadDialog(item)" />
                                 </el-tooltip>
+                                <el-tooltip content="发送到 ima" :show-after="500">
+                                    <el-button circle type="info" :icon="Promotion" @click="openImaDialog(item)" />
+                                </el-tooltip>
                             </div>
                         </div>
                         <div class="card-badges">
@@ -115,18 +118,28 @@
             @close="closeCourseDetail">
     </course-info>
 
+    <ima-send-dialog
+            v-if="imaDialogVisible"
+            :dialog-visible="imaDialogVisible"
+            mode="article"
+            :enid="imaEnid"
+            :title="imaTitle"
+            @close="closeImaDialog">
+    </ima-send-dialog>
+
 </template>
 
 <script lang="ts" setup>
 import { onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { ElMessage } from 'element-plus'
-import { ArrowRight, VideoPlay, Memo, Download, Picture, Loading } from '@element-plus/icons-vue'
+import { ArrowRight, VideoPlay, Memo, Download, Picture, Loading, Promotion } from '@element-plus/icons-vue'
 import {ArticleList, SetDir} from '@backend-bindings/app'
 import * as services from '@backend-bindings/services/models';
 import {useRoute} from 'vue-router'
 import {secondToHour} from '../utils/utils'
 import DownloadDialog from "../components/DownloadDialog.vue";
 import CourseInfo from "../components/CourseInfo.vue";
+import ImaSendDialog from "../components/ImaSendDialog.vue";
 
 import {settingStore} from "../stores/setting";
 import { User, Clock, Calendar, Sort, InfoFilled } from '@element-plus/icons-vue'
@@ -347,6 +360,19 @@ const openDownloadDialog = (row: any) => {
 const closeDownloadDialog = () => {
     downloadType.value = 1
     dialogDownloadVisible.value = false
+}
+
+const imaDialogVisible = ref(false)
+const imaEnid = ref('')
+const imaTitle = ref('')
+
+const openImaDialog = (row: any) => {
+    imaEnid.value = row.enid
+    imaTitle.value = row.title
+    imaDialogVisible.value = true
+}
+const closeImaDialog = () => {
+    imaDialogVisible.value = false
 }
 
 const gotoArticleDetail = (row: any) => {

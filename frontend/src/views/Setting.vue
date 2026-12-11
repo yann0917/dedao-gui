@@ -186,6 +186,58 @@
         </el-form>
       </el-card>
 
+      <!-- ima 设置卡片 -->
+      <el-card class="setting-card" shadow="hover">
+        <template #header>
+          <div class="card-header">
+            <el-icon><Promotion /></el-icon>
+            <span>ima 设置</span>
+          </div>
+        </template>
+
+        <el-form label-position="top">
+          <el-form-item>
+            <el-alert
+              v-if="imaStatus.configured"
+              type="success"
+              :closable="false"
+              show-icon
+            >
+              <template #title>已配置（{{ imaSourceLabel }}，Client ID：{{ imaStatus.clientId || '****' }}）</template>
+            </el-alert>
+            <el-alert v-else type="info" :closable="false" show-icon>
+              <template #title>未配置。配置后可把课程文稿发送到 ima 知识库/笔记</template>
+            </el-alert>
+          </el-form-item>
+
+          <el-form-item label="Client ID">
+            <el-input
+              v-model="imaForm.clientID"
+              placeholder="ima 开放接口 Client ID"
+              clearable
+            />
+          </el-form-item>
+
+          <el-form-item label="API Key">
+            <el-input
+              v-model="imaForm.apiKey"
+              type="password"
+              show-password
+              placeholder="ima 开放接口 API Key"
+              clearable
+            />
+          </el-form-item>
+
+          <div class="form-tip">
+            <el-icon><InfoFilled /></el-icon>
+            <span>凭证在
+              <el-link href="https://ima.qq.com/agent-interface" target="_blank" type="primary">ima.qq.com/agent-interface</el-link>
+              获取；两项都填写后随底部「保存设置」一起保存，留空则不改动。也可用环境变量 IMA_OPENAPI_CLIENTID / IMA_OPENAPI_APIKEY
+            </span>
+          </div>
+        </el-form>
+      </el-card>
+
       <!-- 操作按钮 -->
       <div class="action-buttons">
         <el-button @click="resetForm" :icon="RefreshLeft" size="large">重置</el-button>
@@ -196,22 +248,23 @@
 </template>
 
 <script lang="ts" setup>
-import { reactive, ref } from 'vue'
-import { 
-  Folder, 
-  FolderOpened, 
-  Download, 
-  Connection, 
-  Document, 
+import { computed, onMounted, reactive, ref } from 'vue'
+import {
+  Folder,
+  FolderOpened,
+  Download,
+  Connection,
+  Document,
   Brush,
   Check,
   RefreshLeft,
   InfoFilled,
-  CircleCheck
+  CircleCheck,
+  Promotion
 } from '@element-plus/icons-vue'
 import { settingStore } from "../stores/setting"
 import { themeStore } from "../stores/theme"
-import { OpenDirectoryDialog, OpenFileDialog } from '@backend-bindings/app'
+import { OpenDirectoryDialog, OpenFileDialog, ImaStatus, SaveImaSettings } from '@backend-bindings/app'
 import { setThemeColor, setFontFamily } from "../utils/utils"
 import { ElMessage } from 'element-plus'
 
@@ -307,9 +360,27 @@ const resetForm = () => {
   })
 }
 
-const onSubmit = () => {
+const onSubmit = async () => {
   console.log('保存设置:', form)
-  
+
+  // ima 凭证：两项都填了才保存（留空不改动已保存的凭证）
+  const imaClientID = imaForm.clientID.trim()
+  const imaAPIKey = imaForm.apiKey.trim()
+  if (imaClientID && imaAPIKey) {
+    try {
+      const status = await SaveImaSettings(imaClientID, imaAPIKey)
+      imaStatus.configured = !!status?.configured
+      imaStatus.source = status?.source ?? ''
+      imaStatus.clientId = status?.clientId ?? ''
+    } catch (error) {
+      ElMessage({ message: String(error), type: 'warning' })
+      return
+    }
+  } else if (imaClientID || imaAPIKey) {
+    ElMessage({ message: 'ima 的 Client ID 和 API Key 需要一起填写，或两项都留空', type: 'warning' })
+    return
+  }
+
   // 更新设置存储
   store.setting.downloadDir = form.downloadDir
   store.setting.theme = form.systemColor
@@ -317,11 +388,11 @@ const onSubmit = () => {
   store.setting.wkhtmltopdfDir = form.wkhtmltopdfDir
   store.setting.chromiumPath = form.chromiumPath
   store.setting.fontFamily = form.fontFamily
-  
+
   // 更新主题存储
   themeStoreInstance.setThemeColor(form.systemColor)
   setFontFamily(form.fontFamily)
-  
+
   // 更新原始设置，用于重置
   Object.assign(originalSettings, {
     downloadDir: form.downloadDir,
@@ -331,12 +402,41 @@ const onSubmit = () => {
     chromiumPath: form.chromiumPath,
     fontFamily: form.fontFamily,
   })
-  
+
   ElMessage({
     message: '设置已保存',
     type: 'success',
   })
 }
+
+// ima 凭证：保存到后端 config.json，与界面设置（localStorage）分开
+const imaForm = reactive({
+  clientID: '',
+  apiKey: '',
+})
+const imaStatus = reactive({
+  configured: false,
+  source: '',
+  clientId: '',
+})
+
+const imaSourceLabels: Record<string, string> = {
+  config: '本机设置',
+  env: '环境变量',
+  file: '~/.config/ima 配置文件',
+}
+const imaSourceLabel = computed(() => imaSourceLabels[imaStatus.source] || imaStatus.source || '未知来源')
+
+onMounted(async () => {
+  try {
+    const status = await ImaStatus()
+    imaStatus.configured = !!status?.configured
+    imaStatus.source = status?.source ?? ''
+    imaStatus.clientId = status?.clientId ?? ''
+  } catch (error) {
+    console.error('获取 ima 状态失败:', error)
+  }
+})
 </script>
 
 <style scoped>

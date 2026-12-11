@@ -8,6 +8,9 @@ export {
 };
 
 export {
+    ImaSendRequest,
+    ImaSendResponse,
+    ImaStatus,
     LoginResult,
     QrCodeResp
 } from "./models.js";

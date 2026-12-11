@@ -20,6 +20,9 @@ import * as downloadmgr$0 from "./downloadmgr/models.js";
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
 import * as services$0 from "./services/models.js";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore: Unused imports
+import * as ima$0 from "../../ima-go/models.js";
 
 // eslint-disable-next-line @typescript-eslint/ban-ts-comment
 // @ts-ignore: Unused imports
@@ -364,12 +367,42 @@ export function GetVolcPlayInfo(query) {
 }
 
 /**
+ * ImaKnowledgeBases 列出有权添加内容的知识库
+ * @returns {$CancellablePromise<ima$0.KnowledgeBase[]>}
+ */
+export function ImaKnowledgeBases() {
+    return $Call.ByID(1864859356).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType46($result);
+    }));
+}
+
+/**
+ * ImaNotebooks 列出用户自建笔记本
+ * @returns {$CancellablePromise<ima$0.Notebook[]>}
+ */
+export function ImaNotebooks() {
+    return $Call.ByID(1060318132).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType48($result);
+    }));
+}
+
+/**
+ * ImaStatus 查询 ima 凭证配置状态
+ * @returns {$CancellablePromise<$models.ImaStatus | null>}
+ */
+export function ImaStatus() {
+    return $Call.ByID(4167040224).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType50($result);
+    }));
+}
+
+/**
  * @param {downloadmgr$0.ListTaskQuery} query
  * @returns {$CancellablePromise<downloadmgr$0.ListTaskResult>}
  */
 export function ListDownloadTasks(query) {
     return $Call.ByID(1356144309, query).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType45($result);
+        return $$createType51($result);
     }));
 }
 
@@ -387,7 +420,7 @@ export function Logout() {
  */
 export function NotesTimeline(maxID) {
     return $Call.ByID(1512365889, maxID).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType47($result);
+        return $$createType53($result);
     }));
 }
 
@@ -417,7 +450,7 @@ export function OdobShelfAdd(enids) {
  */
 export function OdobUserInfo() {
     return $Call.ByID(577705820).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType49($result);
+        return $$createType55($result);
     }));
 }
 
@@ -451,7 +484,7 @@ export function OpenFileDialog(title) {
  */
 export function OutsideDetail(enid) {
     return $Call.ByID(1787399093, enid).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType51($result);
+        return $$createType57($result);
     }));
 }
 
@@ -471,7 +504,7 @@ export function PauseDownloadTask(id) {
  */
 export function RecentList(maxID, pageSize) {
     return $Call.ByID(4288508426, maxID, pageSize).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType53($result);
+        return $$createType59($result);
     }));
 }
 
@@ -481,7 +514,7 @@ export function RecentList(maxID, pageSize) {
  */
 export function RecentStats() {
     return $Call.ByID(3598046277).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType55($result);
+        return $$createType61($result);
     }));
 }
 
@@ -492,7 +525,7 @@ export function RecentStats() {
  */
 export function RestoreLogin() {
     return $Call.ByID(1084612934).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType57($result);
+        return $$createType63($result);
     }));
 }
 
@@ -513,11 +546,34 @@ export function RetryDownloadTask(id) {
 }
 
 /**
+ * SaveImaSettings 保存 ima 凭证（两项一起填写或一起清空）
+ * @param {string} clientID
+ * @param {string} apiKey
+ * @returns {$CancellablePromise<$models.ImaStatus | null>}
+ */
+export function SaveImaSettings(clientID, apiKey) {
+    return $Call.ByID(2300374668, clientID, apiKey).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType50($result);
+    }));
+}
+
+/**
  * @returns {$CancellablePromise<services$0.SearchTot | null>}
  */
 export function SearchHot() {
     return $Call.ByID(910533088).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType59($result);
+        return $$createType65($result);
+    }));
+}
+
+/**
+ * SendToIma 发送文稿到 ima：单篇同步返回；整课批量后台执行并推送 ima:send:update 事件
+ * @param {$models.ImaSendRequest} req
+ * @returns {$CancellablePromise<$models.ImaSendResponse | null>}
+ */
+export function SendToIma(req) {
+    return $Call.ByID(2368551271, req).then(/** @type {($result: any) => any} */(($result) => {
+        return $$createType67($result);
     }));
 }
 
@@ -538,7 +594,7 @@ export function SetDir(dir) {
  */
 export function SunflowerLabelContent(enID, nType, page, pageSize) {
     return $Call.ByID(4257134821, enID, nType, page, pageSize).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType61($result);
+        return $$createType69($result);
     }));
 }
 
@@ -550,7 +606,7 @@ export function SunflowerLabelContent(enID, nType, page, pageSize) {
  */
 export function SunflowerLabelList(nType) {
     return $Call.ByID(835478792, nType).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType63($result);
+        return $$createType71($result);
     }));
 }
 
@@ -559,7 +615,7 @@ export function SunflowerLabelList(nType) {
  */
 export function SunflowerResourceList() {
     return $Call.ByID(604570190).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType65($result);
+        return $$createType73($result);
     }));
 }
 
@@ -571,7 +627,7 @@ export function SunflowerResourceList() {
  */
 export function TopicAll(page, limit) {
     return $Call.ByID(1402317375, page, limit).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType67($result);
+        return $$createType75($result);
     }));
 }
 
@@ -582,7 +638,7 @@ export function TopicAll(page, limit) {
  */
 export function TopicNoteDetail(id) {
     return $Call.ByID(3403994225, id).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType69($result);
+        return $$createType77($result);
     }));
 }
 
@@ -597,7 +653,7 @@ export function TopicNoteDetail(id) {
  */
 export function TopicNotesList(id, isElected, page, limit) {
     return $Call.ByID(1175143493, id, isElected, page, limit).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType71($result);
+        return $$createType79($result);
     }));
 }
 
@@ -606,7 +662,7 @@ export function TopicNotesList(id, isElected, page, limit) {
  */
 export function UserInfo() {
     return $Call.ByID(1139105482).then(/** @type {($result: any) => any} */(($result) => {
-        return $$createType57($result);
+        return $$createType63($result);
     }));
 }
 
@@ -656,30 +712,38 @@ const $$createType41 = services$0.MediaVolc.createFrom;
 const $$createType42 = $Create.Nullable($$createType41);
 const $$createType43 = services$0.VodPlayInfoResp.createFrom;
 const $$createType44 = $Create.Nullable($$createType43);
-const $$createType45 = downloadmgr$0.ListTaskResult.createFrom;
-const $$createType46 = services$0.NotesTimeline.createFrom;
-const $$createType47 = $Create.Nullable($$createType46);
-const $$createType48 = services$0.OdobVip.createFrom;
-const $$createType49 = $Create.Nullable($$createType48);
-const $$createType50 = services$0.OutsideDetail.createFrom;
-const $$createType51 = $Create.Nullable($$createType50);
-const $$createType52 = services$0.RecentResponse.createFrom;
+const $$createType45 = ima$0.KnowledgeBase.createFrom;
+const $$createType46 = $Create.Array($$createType45);
+const $$createType47 = ima$0.Notebook.createFrom;
+const $$createType48 = $Create.Array($$createType47);
+const $$createType49 = $models.ImaStatus.createFrom;
+const $$createType50 = $Create.Nullable($$createType49);
+const $$createType51 = downloadmgr$0.ListTaskResult.createFrom;
+const $$createType52 = services$0.NotesTimeline.createFrom;
 const $$createType53 = $Create.Nullable($$createType52);
-const $$createType54 = services$0.RecentStats.createFrom;
+const $$createType54 = services$0.OdobVip.createFrom;
 const $$createType55 = $Create.Nullable($$createType54);
-const $$createType56 = services$0.User.createFrom;
+const $$createType56 = services$0.OutsideDetail.createFrom;
 const $$createType57 = $Create.Nullable($$createType56);
-const $$createType58 = services$0.SearchTot.createFrom;
+const $$createType58 = services$0.RecentResponse.createFrom;
 const $$createType59 = $Create.Nullable($$createType58);
-const $$createType60 = services$0.SunflowerContent.createFrom;
+const $$createType60 = services$0.RecentStats.createFrom;
 const $$createType61 = $Create.Nullable($$createType60);
-const $$createType62 = services$0.SunflowerLabelList.createFrom;
+const $$createType62 = services$0.User.createFrom;
 const $$createType63 = $Create.Nullable($$createType62);
-const $$createType64 = services$0.SunflowerResourceList.createFrom;
+const $$createType64 = services$0.SearchTot.createFrom;
 const $$createType65 = $Create.Nullable($$createType64);
-const $$createType66 = services$0.TopicAll.createFrom;
+const $$createType66 = $models.ImaSendResponse.createFrom;
 const $$createType67 = $Create.Nullable($$createType66);
-const $$createType68 = services$0.TopicDetail.createFrom;
+const $$createType68 = services$0.SunflowerContent.createFrom;
 const $$createType69 = $Create.Nullable($$createType68);
-const $$createType70 = services$0.NotesList.createFrom;
+const $$createType70 = services$0.SunflowerLabelList.createFrom;
 const $$createType71 = $Create.Nullable($$createType70);
+const $$createType72 = services$0.SunflowerResourceList.createFrom;
+const $$createType73 = $Create.Nullable($$createType72);
+const $$createType74 = services$0.TopicAll.createFrom;
+const $$createType75 = $Create.Nullable($$createType74);
+const $$createType76 = services$0.TopicDetail.createFrom;
+const $$createType77 = $Create.Nullable($$createType76);
+const $$createType78 = services$0.NotesList.createFrom;
+const $$createType79 = $Create.Nullable($$createType78);

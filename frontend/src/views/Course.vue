@@ -63,6 +63,7 @@
                             <div class="overlay-actions">
                                 <el-button circle type="primary" :icon="View" @click="handleProd(item.enid)" title="详情" />
                                 <el-button circle type="success" :icon="Download" @click="openDownloadDialog(item)" title="下载" />
+                                <el-button circle type="info" :icon="Promotion" @click="openImaDialog(item)" title="发送到 ima" />
                             </div>
                         </div>
                         
@@ -102,12 +103,21 @@
         :en-id="downloadEnId"
         @close="closeDownloadDialog">
     </download-dialog>
+
+    <ima-send-dialog
+        v-if="imaDialogVisible"
+        :dialog-visible="imaDialogVisible"
+        mode="course"
+        :enid="imaEnid"
+        :title="imaTitle"
+        @close="closeImaDialog">
+    </ima-send-dialog>
 </template>
   
 <script lang="ts" setup>
 import { ref, reactive, onMounted, computed } from 'vue'
 import { ElMessage } from 'element-plus'
-import { ArrowLeft, View, Download, Picture, Folder } from '@element-plus/icons-vue'
+import { ArrowLeft, View, Download, Picture, Folder, Promotion } from '@element-plus/icons-vue'
 import {CourseList, CourseCategory, CourseGroupList, SetDir, GetNavbar} from '@backend-bindings/app'
 import * as services from '@backend-bindings/services/models';
 import { userStore } from '../stores/user';
@@ -115,6 +125,7 @@ import { settingStore } from '../stores/setting';
 import { useAppRouter } from '../composables/useRouter';
 import CourseInfo from '../components/CourseInfo.vue'
 import DownloadDialog from "../components/DownloadDialog.vue";
+import ImaSendDialog from "../components/ImaSendDialog.vue";
 import { isUnauthorized } from '../utils/errors';
 
 const store = userStore()
@@ -333,6 +344,19 @@ const closeDownloadDialog = () => {
     //   initForm()
     downloadType.value = 1
     dialogDownloadVisible.value = false
+}
+
+const imaDialogVisible = ref(false)
+const imaEnid = ref('')
+const imaTitle = ref('')
+
+const openImaDialog = (row: any) => {
+    imaEnid.value = row.enid
+    imaTitle.value = row.title
+    imaDialogVisible.value = true
+}
+const closeImaDialog = () => {
+    imaDialogVisible.value = false
 }
 </script>
   

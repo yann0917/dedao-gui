@@ -10,6 +10,213 @@ import { Create as $Create } from "@wailsio/runtime";
 // @ts-ignore: Unused imports
 import * as services$0 from "./services/models.js";
 
+export class ImaSendRequest {
+    /**
+     * Creates a new ImaSendRequest instance.
+     * @param {Partial<ImaSendRequest>} [$$source = {}] - The source object to create the ImaSendRequest.
+     */
+    constructor($$source = {}) {
+        if (!("target" in $$source)) {
+            /**
+             * kb-知识库 / note-笔记
+             * @member
+             * @type {string}
+             */
+            this["target"] = "";
+        }
+        if (!("knowledgeBaseId" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["knowledgeBaseId"] = "";
+        }
+        if (!("knowledgeBaseName" in $$source)) {
+            /**
+             * 仅用于展示发送记录
+             * @member
+             * @type {string}
+             */
+            this["knowledgeBaseName"] = "";
+        }
+        if (!("allowDuplicate" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["allowDuplicate"] = false;
+        }
+        if (!("resend" in $$source)) {
+            /**
+             * 忽略同步记录重新发送
+             * @member
+             * @type {boolean}
+             */
+            this["resend"] = false;
+        }
+        if (!("notebookName" in $$source)) {
+            /**
+             * 笔记目标：归档笔记本名称或 ID（不存在时自动创建）
+             * @member
+             * @type {string}
+             */
+            this["notebookName"] = "";
+        }
+        if (!("aType" in $$source)) {
+            /**
+             * 单篇发送：1-课程文稿 2-听书文稿
+             * @member
+             * @type {number}
+             */
+            this["aType"] = 0;
+        }
+        if (!("enid" in $$source)) {
+            /**
+             * 单篇发送：文章 enid
+             * @member
+             * @type {string}
+             */
+            this["enid"] = "";
+        }
+        if (!("courseEnid" in $$source)) {
+            /**
+             * 整课批量发送：课程 enid
+             * @member
+             * @type {string}
+             */
+            this["courseEnid"] = "";
+        }
+        if (!("title" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["title"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ImaSendRequest instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {ImaSendRequest}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ImaSendRequest(/** @type {Partial<ImaSendRequest>} */($$parsedSource));
+    }
+}
+
+export class ImaSendResponse {
+    /**
+     * Creates a new ImaSendResponse instance.
+     * @param {Partial<ImaSendResponse>} [$$source = {}] - The source object to create the ImaSendResponse.
+     */
+    constructor($$source = {}) {
+        if (!("title" in $$source)) {
+            /**
+             * 单篇发送结果
+             * @member
+             * @type {string}
+             */
+            this["title"] = "";
+        }
+        if (!("refId" in $$source)) {
+            /**
+             * 知识库 media_id / 笔记 note_id
+             * @member
+             * @type {string}
+             */
+            this["refId"] = "";
+        }
+        if (!("fileName" in $$source)) {
+            /**
+             * 入库文件名（仅知识库）
+             * @member
+             * @type {string}
+             */
+            this["fileName"] = "";
+        }
+        if (!("batch" in $$source)) {
+            /**
+             * 整课批量：异步执行，进度通过 ima:send:update 事件推送
+             * @member
+             * @type {boolean}
+             */
+            this["batch"] = false;
+        }
+        if (!("courseEnid" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["courseEnid"] = "";
+        }
+        if (!("total" in $$source)) {
+            /**
+             * @member
+             * @type {number}
+             */
+            this["total"] = 0;
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ImaSendResponse instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {ImaSendResponse}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ImaSendResponse(/** @type {Partial<ImaSendResponse>} */($$parsedSource));
+    }
+}
+
+export class ImaStatus {
+    /**
+     * Creates a new ImaStatus instance.
+     * @param {Partial<ImaStatus>} [$$source = {}] - The source object to create the ImaStatus.
+     */
+    constructor($$source = {}) {
+        if (!("configured" in $$source)) {
+            /**
+             * @member
+             * @type {boolean}
+             */
+            this["configured"] = false;
+        }
+        if (!("source" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["source"] = "";
+        }
+        if (!("clientId" in $$source)) {
+            /**
+             * @member
+             * @type {string}
+             */
+            this["clientId"] = "";
+        }
+
+        Object.assign(this, $$source);
+    }
+
+    /**
+     * Creates a new ImaStatus instance from a string or object.
+     * @param {any} [$$source = {}]
+     * @returns {ImaStatus}
+     */
+    static createFrom($$source = {}) {
+        let $$parsedSource = typeof $$source === 'string' ? JSON.parse($$source) : $$source;
+        return new ImaStatus(/** @type {Partial<ImaStatus>} */($$parsedSource));
+    }
+}
+
 export class LoginResult {
     /**
      * Creates a new LoginResult instance.
