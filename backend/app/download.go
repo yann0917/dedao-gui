@@ -342,7 +342,14 @@ func (d *OdobDownload) Download() error {
 	return nil
 }
 
+// 电子书下载开关：get_pages 风控为按请求次数零容忍，v1.3.7 实测 2~3 个请求即触发封号
+// （降频 + 随机延迟无效，且连累同账号网页端阅读），风控尺度放开前保持 false
+const ebookDownloadEnabled = false
+
 func (d *EBookDownload) Download() error {
+	if !ebookDownloadEnabled {
+		return fmt.Errorf("电子书下载已停用（账号风控保护，实测降频无法避免封号），请在 dedao-dl Web 端使用在线阅读")
+	}
 	if err := checkCanceled(d.Ctx); err != nil {
 		return err
 	}
