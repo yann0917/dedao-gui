@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
+	"strconv"
 	"strings"
 
 	jsoniter "github.com/json-iterator/go"
@@ -31,11 +33,11 @@ func emitProgress(cb ProgressCallback, p Progress) {
 
 type CourseDownload struct {
 	Ctx          context.Context
-	DownloadType int  // 1:mp3及元数据, 2:PDF文档, 3:markdown文档, 4:仅元数据
-	ID           int  // 课程 id
-	AID          int  // 文章 id
-	EnId         string // 课程 enid
-	Force        bool // 强制重新下载音频，忽略已有文件
+	DownloadType int              // 1:mp3及元数据, 2:PDF文档, 3:markdown文档, 4:仅元数据
+	ID           int              // 课程 id
+	AID          int              // 文章 id
+	EnId         string           // 课程 enid
+	Force        bool             // 强制重新下载音频，忽略已有文件
 	ProgressCB   ProgressCallback // 可空；下载任务管理器注入以接收实时进度
 }
 
@@ -44,7 +46,7 @@ type OdobDownload struct {
 	DownloadType int // 1:mp3及元数据, 2:PDF文档, 3:markdown文档, 4:仅元数据
 	ID           int
 	Data         *services.Course
-	Force        bool // 强制重新下载音频，忽略已有文件
+	Force        bool             // 强制重新下载音频，忽略已有文件
 	ProgressCB   ProgressCallback // 可空；下载任务管理器注入以接收实时进度
 }
 
@@ -341,85 +343,82 @@ func (d *OdobDownload) Download() error {
 }
 
 func (d *EBookDownload) Download() error {
-	// 为保护账号已停用：get_pages 已触发风控，恢复时还原以下实现
-	// if err := checkCanceled(d.Ctx); err != nil {
-	// 	return err
-	// }
-	// detail, err := EbookDetail(d.EnID)
-	// if err != nil {
-	// 	return err
-	// }
-	//
-	// title := strconv.Itoa(d.ID) + "_"
-	// if detail.Title != "" {
-	// 	title += detail.Title
-	// } else if detail.OperatingTitle != "" {
-	// 	title += detail.OperatingTitle
-	// }
-	//
-	// title += "_" + detail.BookAuthor
-	// if err = checkCanceled(d.Ctx); err != nil {
-	// 	return err
-	// }
-	// info, svgContent, err := EbookPage(d.Ctx, detail.Enid, d.ProgressCB)
-	// if err != nil {
-	// 	return err
-	// }
-	// sort.Sort(svgContent)
-	//
-	// dType := map[int]string{
-	// 	1: "HTML",
-	// 	2: "PDF",
-	// 	3: "EPUB",
-	// }
-	// var progress Progress
-	// progress.Pct = 100
-	// progress.Value = "正在生成" + dType[d.DownloadType] + "文件"
-	// application.Get().Event.Emit("ebookDownload", progress)
-	// emitProgress(d.ProgressCB, progress)
-	// switch d.DownloadType {
-	// case 1:
-	// 	if err = checkCanceled(d.Ctx); err != nil {
-	// 		return err
-	// 	}
-	// 	if err = utils.Svg2Html(OutputDir, title, svgContent, info.BookInfo.Toc); err != nil {
-	// 		return err
-	// 	}
-	//
-	// case 2:
-	// 	if err = checkCanceled(d.Ctx); err != nil {
-	// 		return err
-	// 	}
-	// 	if err = utils.Svg2Pdf(OutputDir, title, svgContent, info.BookInfo.Toc); err != nil {
-	// 		return err
-	// 	}
-	//
-	// case 3:
-	// 	if err = checkCanceled(d.Ctx); err != nil {
-	// 		return err
-	// 	}
-	// 	var opts utils.EpubOptions
-	// 	opts.Title = title
-	// 	opts.Author = detail.BookAuthor
-	// 	opts.Description = detail.BookIntro
-	// 	opts.Toc = info.BookInfo.Toc
-	//
-	// 	if err = utils.Svg2Epub(OutputDir, title, svgContent, opts); err != nil {
-	// 		return err
-	// 	}
-	// }
-	//
-	// // 各格式成功生成后清掉本书的页面缓存：内容已写入输出文件，留着只占磁盘。
-	// // 失败路径在 switch 内已 return err，走到这里即成功
-	// if d.DownloadType >= 1 && d.DownloadType <= 3 {
-	// 	if clearErr := services.ClearBookCache(detail.Enid); clearErr != nil {
-	// 		fmt.Printf("Warning: Failed to clear book cache: %v\n", clearErr)
-	// 	}
-	// }
-	//
-	// return nil
+	if err := checkCanceled(d.Ctx); err != nil {
+		return err
+	}
+	detail, err := EbookDetail(d.EnID)
+	if err != nil {
+		return err
+	}
 
-	return fmt.Errorf("电子书下载已停用（账号风控保护），请在 dedao-dl Web 端使用在线阅读")
+	title := strconv.Itoa(d.ID) + "_"
+	if detail.Title != "" {
+		title += detail.Title
+	} else if detail.OperatingTitle != "" {
+		title += detail.OperatingTitle
+	}
+
+	title += "_" + detail.BookAuthor
+	if err = checkCanceled(d.Ctx); err != nil {
+		return err
+	}
+	info, svgContent, err := EbookPage(d.Ctx, detail.Enid, d.ProgressCB)
+	if err != nil {
+		return err
+	}
+	sort.Sort(svgContent)
+
+	dType := map[int]string{
+		1: "HTML",
+		2: "PDF",
+		3: "EPUB",
+	}
+	var progress Progress
+	progress.Pct = 100
+	progress.Value = "正在生成" + dType[d.DownloadType] + "文件"
+	application.Get().Event.Emit("ebookDownload", progress)
+	emitProgress(d.ProgressCB, progress)
+	switch d.DownloadType {
+	case 1:
+		if err = checkCanceled(d.Ctx); err != nil {
+			return err
+		}
+		if err = utils.Svg2Html(OutputDir, title, svgContent, info.BookInfo.Toc); err != nil {
+			return err
+		}
+
+	case 2:
+		if err = checkCanceled(d.Ctx); err != nil {
+			return err
+		}
+		if err = utils.Svg2Pdf(OutputDir, title, svgContent, info.BookInfo.Toc); err != nil {
+			return err
+		}
+
+	case 3:
+		if err = checkCanceled(d.Ctx); err != nil {
+			return err
+		}
+		var opts utils.EpubOptions
+		opts.Title = title
+		opts.Author = detail.BookAuthor
+		opts.Description = detail.BookIntro
+		opts.Toc = info.BookInfo.Toc
+
+		if err = utils.Svg2Epub(OutputDir, title, svgContent, opts); err != nil {
+			return err
+		}
+	}
+
+	// 各格式成功生成后清掉本书的页面缓存：内容已写入输出文件，留着只占磁盘。
+	// 失败路径在 switch 内已 return err，走到这里即成功
+	if d.DownloadType >= 1 && d.DownloadType <= 3 {
+		if clearErr := services.ClearBookCache(detail.Enid); clearErr != nil {
+			fmt.Printf("Warning: Failed to clear book cache: %v\n", clearErr)
+		}
+	}
+
+	return nil
 }
 
 // 生成下载数据
