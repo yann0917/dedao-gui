@@ -21,7 +21,7 @@ var (
 		Host:   "dedao.cn",
 	}
 	baseURL   = "https://www.dedao.cn"
-	UserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/106.0.0.0 Safari/537.36"
+	UserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Safari/537.36"
 )
 
 // Response dedao success response
@@ -150,7 +150,19 @@ func NewService(co *CookieOptions) *Service {
 	client.SetTimeout(60 * time.Second)
 	client.SetBaseURL(baseURL).
 		SetCookies(cookies).
-		SetHeaderVerbatim("User-Agent", UserAgent).
+		SetHeaders(map[string]string{
+			"User-Agent":         UserAgent,
+			"Accept":             "application/json, text/plain, */*",
+			"Accept-Language":    "zh-CN,zh;q=0.9,en;q=0.8",
+			"Referer":            "https://www.dedao.cn/",
+			"Origin":             "https://www.dedao.cn",
+			"sec-ch-ua":          `"Chromium";v="156", "Google Chrome";v="156", "Not-A.Brand";v="99"`,
+			"sec-ch-ua-mobile":   "?0",
+			"sec-ch-ua-platform": `"macOS"`,
+			"Sec-Fetch-Dest":     "empty",
+			"Sec-Fetch-Mode":     "cors",
+			"Sec-Fetch-Site":     "same-origin",
+		}).
 		SetHeaderVerbatim("Xi-DT", "web")
 
 	if co.CsrfToken != "" {
