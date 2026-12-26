@@ -341,6 +341,95 @@ func (s *Service) reqEbookPages(chapterID, token string, index, count, offset in
 	return handleHTTPResponse(resp, err)
 }
 
+// 默认页面布局：超大虚拟画布，一次请求可携带整章内容。
+// 按屏幕尺寸下载时显式传入 EbookPageLayout，不走这套默认值
+const (
+	defaultEbookPageWidth  = 60000
+	defaultEbookPageHeight = 200000
+)
+
+// EbookPageLayout get_pages 排版布局：宽高决定画布与分页，
+// 字号/行距/字体影响排版密度。零值字段回落到默认大画布布局
+type EbookPageLayout struct {
+	Width        int
+	Height       int
+	FontSize     int     // px，默认 16
+	LineHeight   float64 // em，默认 2
+	FontFamily   string  // 默认 pingfang
+	Density      int     // 设备像素比，默认 1；官方网页端发 2
+	MarginLeft   int     // 默认 20；官方网页端单栏 30
+	MarginRight  int     // 默认 20；官方网页端单栏 30
+	MarginTop    int     // 默认 0；官方网页端单栏 60
+	MarginBottom int     // 默认 20；官方网页端单栏 60
+}
+
+func (l EbookPageLayout) withDefaults() EbookPageLayout {
+	if l.Width <= 0 {
+		l.Width = defaultEbookPageWidth
+	}
+	if l.Height <= 0 {
+		l.Height = defaultEbookPageHeight
+	}
+	if l.FontSize <= 0 {
+		l.FontSize = 16
+	}
+	if l.LineHeight <= 0 {
+		l.LineHeight = 2
+	}
+	if l.FontFamily == "" {
+		l.FontFamily = "pingfang"
+	}
+	if l.Density <= 0 {
+		l.Density = 1
+	}
+	if l.MarginLeft <= 0 {
+		l.MarginLeft = 20
+	}
+	if l.MarginRight <= 0 {
+		l.MarginRight = 20
+	}
+	if l.MarginTop < 0 {
+		l.MarginTop = 0
+	}
+	if l.MarginBottom <= 0 {
+		l.MarginBottom = 20
+	}
+	return l
+}
+
+// reqEbookPagesSized 按指定布局获取页面详情。服务端按布局参数排版分页，
+// 传正常屏幕尺寸即可得到对应版式的整屏页面（与官方网页端请求形态一致）
+func (s *Service) reqEbookPagesSized(chapterID, token string, index, count, offset int, layout EbookPageLayout) (io.ReadCloser, error) {
+	layout = layout.withDefaults()
+	resp, err := s.client.R().
+		SetBody(map[string]interface{}{
+			"chapter_id":  chapterID,
+			"count":       count,
+			"index":       index,
+			"offset":      offset,
+			"orientation": 0,
+			"config": map[string]interface{}{
+				"density":         layout.Density,
+				"direction":       0,
+				"font_name":       layout.FontFamily,
+				"font_scale":      1,
+				"font_size":       layout.FontSize,
+				"height":          layout.Height,
+				"line_height":     fmt.Sprintf("%gem", layout.LineHeight),
+				"margin_bottom":   layout.MarginBottom,
+				"margin_left":     layout.MarginLeft,
+				"margin_right":    layout.MarginRight,
+				"margin_top":      layout.MarginTop,
+				"paragraph_space": "1em",
+				"platform":        1,
+				"width":           layout.Width,
+			},
+			"token": token,
+		}).
+		Post("/ebk_web_go/v2/get_pages")
+	return handleHTTPResponse(resp, err)
+}
+
 // reqEbookInfo 请求电子书vip info
 func (s *Service) reqEbookVIPInfo() (io.ReadCloser, error) {
 	resp, err := s.client.R().
