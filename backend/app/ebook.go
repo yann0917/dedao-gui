@@ -68,11 +68,12 @@ func EbookPage(ctx context.Context, enID string, cb ProgressCallback) (info *ser
 	}
 	// 按屏幕尺寸下载：参数集取自官方网页端「单栏」模式（JS 常量表 Pe[SINGLE_PAGE]
 	// + 真实抓包 1000×900）：width=窗口宽原值、direction 1、margin 90/90/0/100、count 2。
+	// 字号用 16（与旧版下载产物及阅读器默认一致，发 20 会让正文偏大）；
 	// 整屏页单次负载小、请求形态与官方单栏阅读完全一致；每章按 is_end 翻多批
 	bookLayout := services.EbookPageLayout{
 		Width:        1000,
 		Height:       900,
-		FontSize:     20,
+		FontSize:     16,
 		LineHeight:   2,
 		FontFamily:   "pingfang",
 		Direction:    1,
