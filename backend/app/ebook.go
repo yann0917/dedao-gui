@@ -41,6 +41,9 @@ func EbookShelfRemove(enIDs []string) (resp *services.EbookShelfAddResp, err err
 	return
 }
 
+// downloadPageCount 单栏模式官方每次请求取 2 页；与官方一致以保持请求形态
+const downloadPageCount = 2
+
 func EbookInfo(enID string) (info *services.EbookInfo, err error) {
 	token, err1 := getService().EbookReadToken(enID)
 	if err1 != nil {
@@ -63,19 +66,21 @@ func EbookPage(ctx context.Context, enID string, cb ProgressCallback) (info *ser
 	if err != nil {
 		return
 	}
-	// 按屏幕尺寸下载：取官方网页端单栏竖屏实测抓包值（常规宽>高窗口视口，
-	// 而非 60000×200000 超大画布），单次请求负载小、请求特征贴近正常阅读；每章按 is_end 翻多批
+	// 按屏幕尺寸下载：参数集取自官方网页端「单栏」模式（JS 常量表 Pe[SINGLE_PAGE]
+	// + 真实抓包 1000×900）：width=窗口宽原值、direction 1、margin 90/90/0/100、count 2。
+	// 整屏页单次负载小、请求形态与官方单栏阅读完全一致；每章按 is_end 翻多批
 	bookLayout := services.EbookPageLayout{
-		Width:        726,
-		Height:       583,
+		Width:        1000,
+		Height:       900,
 		FontSize:     20,
 		LineHeight:   2,
 		FontFamily:   "pingfang",
+		Direction:    1,
 		Density:      2,
-		MarginLeft:   30,
-		MarginRight:  30,
-		MarginTop:    60,
-		MarginBottom: 60,
+		MarginLeft:   90,
+		MarginRight:  90,
+		MarginTop:    0,
+		MarginBottom: 100,
 	}
 	bookStart := time.Now()
 	fmt.Printf("[ebook] 开始下载：%d 个章节，版式 %dx%d @%dpx（density=%d margin=%d/%d/%d/%d）\n",
@@ -125,7 +130,7 @@ func EbookPage(ctx context.Context, enID string, cb ProgressCallback) (info *ser
 				}
 				wgp.Done()
 			}()
-			index, count, offset := 0, 20, 0
+			index, count, offset := 0, downloadPageCount, 0
 			stats := &downloadStats{}
 			pages, err1 := generateEbookPages(enID, order.ChapterID, token.Token, index, count, offset, bookLayout, stats)
 			if err1 != nil {
@@ -219,7 +224,7 @@ func generateEbookPages(enid, chapterID, token string, index, count, offset int,
 
 	if !pageList.IsEnd {
 		index += count
-		count = 20
+		count = downloadPageCount
 		list, err1 := generateEbookPages(enid, chapterID, token, index, count, offset, layout, stats)
 		if err1 != nil {
 			err = err1
